@@ -1,0 +1,100 @@
+
+
+First, understand these four terms.
+
+**1. Database**
+
+A database is a place where we store organized information.
+
+Example: `student_db`
+
+**2. Table**
+
+A table stores information about a particular entity.
+
+Example: `student_records`
+
+**3. Row**
+
+One complete student record.
+
+Example:
+
+| id | name  | age |
+| -- | ----- | --- |
+| 1  | Aarav | 22  |
+
+This is one row.
+
+**4. Column**
+
+A column represents one particular field.
+
+Example: `id`, `name`, `age`, `course`.
+
+
+### **Interview questions**
+
+Try answering these before we move to implementation.
+
+**Quick knowledge check**
+
+4 questions
+
+**1. What is a database?**
+
+A programming language
+
+A place to store and organize data
+
+An API framework
+
+Correct
+
+A database stores and organizes information so applications can retrieve and modify it.
+
+**2. What is a table?**
+
+A collection of related rows and columns
+
+A Python function
+
+A database connection
+
+Correct
+
+A table organizes related information into rows and columns.
+
+**3. What is a row?**
+
+A field name
+
+One complete record
+
+A database
+
+Correct
+
+A row represents one record, such as one student's information.
+
+**4. What is a column?**
+
+A complete database
+
+A single attribute or field
+
+An API endpoint
+
+Correct
+
+A column represents an attribute, such as name, age or email.
+
+Check answers
+
+**Your score: 4/4**
+
+**Our next practical lesson:** We will open PostgreSQL, create `student_db`, create the `student_records` table, insert our first student using SQL, and understand every query.
+
+We will use your existing FastAPI/PostgreSQL learning project and its `student_records` example as our starting point, rather than introducing an unrelated project.&#x20;
+
+The important thing: **We won't rush into CRUD APIs until you understand what happens inside the database.**
