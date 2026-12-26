@@ -1,0 +1,139 @@
+from fastapi import FastAPI, Depends, HTTPException
+from app.dependencies import get_db
+from sqlalchemy.orm import Session
+from app.models import Student
+from app.schema import StudentCreate, StudentResponse, StudentUpdate
+from app.database import engine, Base
+from sqlalchemy import and_, or_
+
+app = FastAPI()
+
+Base.metadata.create_all(bind=engine)
+
+# ascending sorting = /sort?order_by="age"
+@app.get("/students/order", response_model=list[StudentResponse])
+def order_students(db:Session=Depends(get_db)):
+
+    students = db.query(Student).order_by(
+        Student.age.asc()
+    ).all()
+
+    return students
+
+# desc
+@app.get("/students/order", response_model=list[StudentResponse])
+def order_students(db:Session=Depends(get_db)):
+
+    students = db.query(Student).order_by(
+        Student.age.desc()
+    ).all()
+
+    return students
+
+# Sorting by string column
+@app.get("/students/order", response_model=list[StudentResponse])
+def order_students(db:Session=Depends(get_db)):
+
+    students = db.query(Student).order_by(
+        Student.name.desc()
+    ).all()
+
+    return students
+
+# Sorting by multiple columns
+@app.get("/students/order", response_model=list[StudentResponse])
+def order_students(db:Session=Depends(get_db)):
+
+    students = db.query(Student).order_by(
+        Student.course.asc(),
+        Student.age.desc()
+    ).all()
+
+    return students
+
+# Dynamic sorting using getattr()
+@app.get("/students/order", response_model=list[StudentResponse])
+def order_students(
+    field:str,
+    db:Session=Depends(get_db)):
+
+    allowed_fields = ["name", "age","course"]
+
+    if field not in allowed_fields:
+        raise HTTPException(
+            status_code=400,
+            detail="Please choose from name, age, course"
+        )
+
+    column = getattr(Student, field)
+
+    students = db.query(Student).order_by(
+       column.desc()
+    ).all()
+
+    return students
+
+# Dynamic sorting direction (ASC / DESC)
+@app.get("/students/order", response_model=list[StudentResponse])
+def order_students(
+    order_by:str,
+    sort_by:str,
+    db:Session=Depends(get_db)):
+
+    allowed_fields = ["name", "age","course"]
+    sort_fields    =["asc", "desc"]
+
+    if order_by not in allowed_fields or sort_by not in sort_fields:
+        raise HTTPException(
+            status_code=400,
+            detail="Invalid details"
+        )
+
+    column = getattr(Student, order_by)
+
+    if sort_by == "asc":
+        students = column.asc()
+    else:
+        students = column.desc()
+
+    students = db.query(Student).order_by(students).all()
+
+    return students
+
+# Default sorting
+@app.get("/students/order", response_model=list[StudentResponse])
+def order_students(order_by:str = "id",
+                   sort_by : str = "asc",
+                   db:Session=Depends(get_db)):
+
+    order_fields = ["id","name", "age", "course"]
+    sort_fields  = ["asc", "desc"]
+
+    if order_by not in order_fields or sort_by not in sort_fields:
+        raise HTTPException(
+            status_code=400,
+            detail="Invalid details"
+        )
+
+    column = getattr(Student, order_by)
+
+    if sort_by == "asc":
+        students = db.query(Student).order_by(column.asc())
+    else:
+        students = db.query(Student).order_by(column.desc())
+
+    students.all()
+    
+    return students
+
+# Sorting with filtering
+# show only Python students, sorted by age.
+@app.get("/students/sort", response_model=list[StudentResponse])
+def sort_students(db:Session=Depends(get_db)):
+    students = db.query(Student).filter(
+        Student.course == "Python"
+    ).order_by(
+        Student.age.desc()
+    ).all()
+
+    return students
